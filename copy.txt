@@ -1,0 +1,429 @@
+// =============================================
+//   3 o'clock — Inventory JavaScript
+// =============================================
+
+// ---- Product Config (AUTO POPULATE SOURCE) ----
+const productConfig = {
+  Kikiam: {
+    price: 5,
+    equivalent: 3,
+    unit: "sticks",
+    category: "Skewered",
+    emoji: "🍢",
+  },
+  Fishball: {
+    price: 10,
+    equivalent: 13,
+    unit: "pcs",
+    category: "Skewered",
+    emoji: "🔮",
+  },
+  Squidball: {
+    price: 10,
+    equivalent: 3,
+    unit: "pcs",
+    category: "Skewered",
+    emoji: "🦑",
+  },
+  Chickenball: {
+    price: 10,
+    equivalent: 3,
+    unit: "pcs",
+    category: "Skewered",
+    emoji: "🦑",
+  },
+  Fries: {
+    price: 30,
+    equivalent: 1,
+    unit: "bags",
+    category: "Fried Snacks",
+    emoji: "🍟",
+  },
+  "Hamburger": {
+    price: 5,
+    equivalent: 1,
+    unit: "pcs",
+    category: "Fried Snacks",
+    emoji: "🟠",
+  },
+  Footlong: {
+    price: 10,
+    equivalent: 1,
+    unit: "pcs",
+    category: "Kakanin",
+    emoji: "🥟",
+  },
+  CheeseStick: {
+    price: 2,
+    equivalent: 1,
+    unit: "cups",
+    category: "Other",
+    emoji: "🌽",
+  },
+};
+
+// ---- Default Inventory Items ----
+let inventory = [
+  {
+    id: 1,
+    name: "Kikiam",
+    category: "Skewered",
+    price: 5,
+    equivalent: 3,
+    stock: 80,
+    unit: "sticks",
+    emoji: "🍢",
+  },
+  {
+    id: 2,
+    name: "Fishball",
+    category: "Skewered",
+    price: 1,
+    equivalent: 1,
+    stock: 200,
+    unit: "pcs",
+    emoji: "🔮",
+  },
+  {
+    id: 3,
+    name: "Squidball",
+    category: "Skewered",
+    price: 2,
+    equivalent: 1,
+    stock: 150,
+    unit: "pcs",
+    emoji: "🦑",
+  },
+  {
+    id: 4,
+    name: "Chickenball",
+    category: "Skewered",
+    price: 30,
+    equivalent: 1,
+    stock: 12,
+    unit: "pcs",
+    emoji: "🦑",
+  },
+  {
+    id: 5,
+    name: "Fries",
+    category: "Fried Snacks",
+    price: 5,
+    equivalent: 1,
+    stock: 60,
+    unit: "pcs",
+    emoji: "🟠",
+  },
+  {
+    id: 6,
+    name: "Hamburger",
+    category: "Fried Snacks",
+    price: 10,
+    equivalent: 1,
+    stock: 3,
+    unit: "pcs",
+    emoji: "🥟",
+  },
+  {
+    id: 7,
+    name: "Footlong",
+    category: "Fried Snacks",
+    price: 15,
+    equivalent: 1,
+    stock: 0,
+    unit: "cups",
+    emoji: "🌽",
+  },
+   {
+    id: 7,
+    name: "CheeseStick",
+    category: "Fried Snacks",
+    price: 15,
+    equivalent: 1,
+    stock: 0,
+    unit: "cups",
+    emoji: "🌽",
+  },
+];
+
+let nextId = 8;
+
+// ---- LocalStorage Functions ----
+function saveInventory() {
+  localStorage.setItem("inventory", JSON.stringify(inventory));
+  localStorage.setItem("nextId", nextId.toString());
+}
+
+function loadInventory() {
+  const saved = localStorage.getItem("inventory");
+  const savedNextId = localStorage.getItem("nextId");
+
+  if (saved) {
+    inventory = JSON.parse(saved);
+  }
+
+  if (savedNextId) {
+    nextId = parseInt(savedNextId);
+  }
+}
+
+// Load inventory on page load
+loadInventory();
+
+// ---- Render Table ----
+function renderTable(data = inventory) {
+  const tbody = document.getElementById("inventoryBody");
+  const emptyState = document.getElementById("emptyState");
+
+  tbody.innerHTML = "";
+
+  if (data.length === 0) {
+    emptyState.classList.add("visible");
+    updateStats();
+    return;
+  }
+
+  emptyState.classList.remove("visible");
+
+  data.forEach((item) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>
+        <div class="item-cell">
+          <div class="item-emoji">${item.emoji}</div>
+          <span class="item-name">${item.name}</span>
+        </div>
+      </td>
+      <td class="price-cell">₱${item.price.toFixed(2)}</td>
+      <td>${item.equivalent} pcs</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  updateStats();
+}
+
+// ---- Update Product Details (FIXED) ----
+function updateProductDetails() {
+  const selectedName = document.getElementById("itemName").value;
+  console.log("Selected:", selectedName); // 👈 DEBUG
+
+  const config = productConfig[selectedName];
+
+  if (!config) {
+    console.log("No config found"); // 👈 DEBUG
+    return;
+  }
+
+  console.log("Config:", config); // 👈 DEBUG
+
+  document.getElementById("itemPrice").value = config.price;
+  document.getElementById("itemEquivalent").value = config.equivalent;
+}
+
+// ---- Add Item ----
+function addItem() {
+  const name = document.getElementById("itemName").value.trim();
+  const price = parseFloat(document.getElementById("itemPrice").value);
+  const equivalent = parseInt(document.getElementById("itemEquivalent").value);
+
+  if (!name) return showToast("⚠️ Select product!");
+  if (!price || price <= 0) return showToast("⚠️ Invalid price!");
+  if (!equivalent || equivalent <= 0)
+    return showToast("⚠️ Invalid equivalent!");
+
+  const config = productConfig[name];
+  const newItem = {
+    id: nextId++,
+    name: name,
+    category: config?.category || "Other",
+    price: price,
+    equivalent: equivalent,
+    stock: 1,
+    unit: config?.unit || "pcs",
+    emoji: config?.emoji || "🍡",
+  };
+
+  inventory.push(newItem);
+  saveInventory();
+  showToast(`✅ ${name} added to inventory!`);
+  clearForm();
+  renderTable();
+}
+
+// ---- Others (unchanged) ----
+function clearForm() {
+  document.getElementById("itemName").value = "";
+  document.getElementById("itemPrice").value = "";
+  document.getElementById("itemEquivalent").value = "";
+}
+
+function adjustStock(id, delta) {
+  const item = inventory.find((i) => i.id === id);
+  item.stock = Math.max(0, item.stock + delta);
+  saveInventory();
+  renderTable();
+}
+
+function deleteItem(id) {
+  inventory = inventory.filter((i) => i.id !== id);
+  saveInventory();
+  renderTable();
+}
+
+function clearInventory() {
+  if (inventory.length === 0) return showToast("⚠️ No items to clear!");
+
+  if (confirm("Are you sure you want to clear all items?")) {
+    inventory = [];
+    saveInventory();
+    renderTable();
+    showToast("✅ Inventory cleared!");
+  }
+}
+
+function getStatus(stock) {
+  if (stock === 0) return { label: "❌ Out of Stock", cls: "status-out" };
+  if (stock <= 10) return { label: "⚠️ Low Stock", cls: "status-low" };
+  return { label: "✅ In Stock", cls: "status-ok" };
+}
+
+function updateStats() {
+  const totalItems = inventory.length;
+  const totalValue = inventory.reduce((s, i) => s + i.price * i.stock, 0);
+
+  document.getElementById("totalItems").textContent = totalItems;
+  document.getElementById("totalValue").textContent =
+    "₱" + totalValue.toFixed(2);
+}
+
+function showToast(msg) {
+  const toast = document.getElementById("toast");
+  toast.textContent = msg;
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"), 2000);
+}
+
+function openSummary() {
+  const totalItems = inventory.length;
+  const lowStock = inventory.filter((i) => i.stock <= 10).length;
+  const inStock = inventory.filter((i) => i.stock > 0).length;
+
+  // Group inventory by product name
+  const grouped = {};
+  inventory.forEach(item => {
+    if (!grouped[item.name]) {
+      grouped[item.name] = {
+        count: 0,
+        totalPrice: 0,
+        emoji: item.emoji,
+        equivalent: item.equivalent
+      };
+    }
+    grouped[item.name].count += 1;
+    grouped[item.name].totalPrice += item.price;
+  });
+
+  // Calculate total value as sum of total prices from grouped items
+  const totalValue = Object.values(grouped).reduce((sum, item) => sum + item.totalPrice, 0);
+
+  // Get current date and time
+  const now = new Date();
+  const today = now.toLocaleDateString('en-US', { 
+    year: 'numeric', 
+    month: 'long', 
+    day: 'numeric' 
+  });
+  const time = now.toLocaleTimeString('en-US', { 
+    hour: '2-digit', 
+    minute: '2-digit', 
+    second: '2-digit' 
+  });
+  const dateTime = `${today} | ${time}`;
+
+  let html = `
+    <div class="summary-top">
+      <div class="summary-card">
+        <div class="s-icon">📦</div>
+        <div class="s-label">Total Items</div>
+        <div class="s-value">${totalItems}</div>
+      </div>
+      <div class="summary-card">
+        <div class="s-icon">💰</div>
+        <div class="s-label">Total Value</div>
+        <div class="s-value">₱${totalValue.toFixed(2)}</div>
+      </div>
+      <div class="summary-card">
+        <div class="s-icon">✅</div>
+        <div class="s-label">In Stock</div>
+        <div class="s-value">${inStock}</div>
+      </div>
+    </div>
+    <div class="summary-table-title">📋 Inventory Summary</div>
+    <table class="summary-table">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Count</th>
+          <th>Total Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  Object.keys(grouped).forEach(name => {
+    const item = grouped[name];
+    html += `
+      <tr>
+        <td><span style="font-size: 1.2em; margin-right: 6px;">${item.emoji}</span> ${name}</td>
+        <td>${item.count}x</td>
+        <td>₱${item.totalPrice.toFixed(2)}</td>
+      </tr>
+    `;
+  });
+
+  html += `
+      </tbody>
+    </table>
+  `;
+
+  document.getElementById("modalBody").innerHTML = html;
+  document.getElementById("summaryDate").textContent = dateTime;
+  document.getElementById("modalOverlay").classList.add("open");
+}
+
+function closeSummary() {
+  document.getElementById("modalOverlay").classList.remove("open");
+}
+
+function closeSummaryOutside(event) {
+  if (event.target.id === "modalOverlay") {
+    document.getElementById("modalOverlay").classList.remove("open");
+  }
+}
+
+function printSummary() {
+  window.print();
+}
+
+// Update current date and time display
+function updateDateTime() {
+  const now = new Date();
+  const date = now.toLocaleDateString('en-US', { 
+    year: 'numeric', 
+    month: 'long', 
+    day: 'numeric' 
+  });
+  const time = now.toLocaleTimeString('en-US', { 
+    hour: '2-digit', 
+    minute: '2-digit', 
+    second: '2-digit' 
+  });
+  document.getElementById('currentDate').textContent = `${date} | ${time}`;
+}
+
+// Update date/time every second
+setInterval(updateDateTime, 1000);
+
+renderTable();
+updateDateTime();

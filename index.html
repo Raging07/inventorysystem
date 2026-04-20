@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Meryenda Inventory</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Header -->
+    <header>
+      <div class="header-inner">
+        <div class="logo">
+          <span class="logo-icon">🍢</span>
+          <div>
+            <h1>3 o'clock</h1>
+            <p class="date-display" id="currentDate"></p>
+          </div>
+        </div>
+        <button class="summary-btn" id="summaryBtn" onclick="openSummary()">
+          <span class="btn-icon">📊</span> Summary
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+      <!-- Stats Bar -->
+      <div class="stats-bar">
+        <div class="stat-card">
+          <span class="stat-icon">📦</span>
+          <div>
+            <p class="stat-label">Total Items</p>
+            <p class="stat-value" id="totalItems">0</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">💰</span>
+          <div>
+            <p class="stat-label">Total Stock Value</p>
+            <p class="stat-value" id="totalValue">₱0.00</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Item Form -->
+      <section class="add-section">
+        <h2 class="section-title">➕ Add / Update Item</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="itemName">Product</label>
+            <select id="itemName" onchange="updateProductDetails()">
+              <option value="">-- Select a Product --</option>
+              <option value="Kikiam">Kikiam</option>
+               <option value="Fishball">Fishball</option>
+                <option value="Squidball">Squidball</option>
+                <option value="Chickenball">Chickenball</option>
+                <option value="Fries">Fries</option>
+                <option value="Hamburger">Hamburger</option>
+              <option value="CheeseStick">CheeseStick</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="itemPrice">Price per pc (₱)</label>
+            <input
+              type="number"
+              id="itemPrice"
+              placeholder="0.00"
+              min="0"
+              step="0.25"
+            />
+          </div>
+          <div class="form-group">
+            <label for="itemEquivalent">Equivalent (pcs)</label>
+            <input type="number" id="itemEquivalent" readonly />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-add" onclick="addItem()">
+            Add to Inventory
+          </button>
+          <button class="btn btn-clear" onclick="clearForm()">Clear</button>
+        </div>
+      </section>
+
+      <!-- Inventory Table -->
+      <section class="inventory-section">
+        <div class="section-header">
+          <h2 class="section-title">🧺 Inventory List</h2>
+          <button class="btn btn-clear" onclick="clearInventory()">
+            Clear All
+          </button>
+        </div>
+
+        <div class="table-wrapper">
+          <table id="inventoryTable">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Equivalent (pcs)</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryBody">
+              <!-- Rows go here -->
+            </tbody>
+          </table>
+          <div class="empty-state" id="emptyState">
+            <span>🍡</span>
+            <p>No items yet! Add your first meryenda item above.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Summary Modal -->
+    <div
+      class="modal-overlay"
+      id="modalOverlay"
+      onclick="closeSummaryOutside(event)"
+    >
+      <div class="modal" id="summaryModal">
+        <div class="modal-header">
+          <h2>📊 Inventory Summary</h2>
+          <p class="modal-date" id="summaryDate"></p>
+          <button class="modal-close" onclick="closeSummary()">✕</button>
+        </div>
+        <div class="modal-body" id="modalBody">
+          <!-- Summary content injected by JS -->
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-print" onclick="printSummary()">
+            🖨️ Print Summary
+          </button>
+          <button class="btn btn-close" onclick="closeSummary()">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
